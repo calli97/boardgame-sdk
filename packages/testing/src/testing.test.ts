@@ -93,6 +93,7 @@ test("checkNoLeaks detecta una filtración", () => {
   const m = new TestMatch(leaky, { players: 2 });
   assert.throws(() => checkNoLeaks(m, (s, p) => [s.secret[p]!]), /filtrada/);
   assert.deepEqual(findIn({ a: [{ b: "o1" }], t: "tenés el o1" }, "o1"), ["$.a[0].b", "$.t (texto)"]);
+  assert.deepEqual(findIn({ a: ["o10", "o1.2", "xo1", "o1."] }, "o1"), ["$.a[3] (texto)"]);
 });
 
 test("playRandom juega hasta el final", () => {

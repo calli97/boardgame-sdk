@@ -1,6 +1,11 @@
 import type { Json, PlayerID } from "@boardgames/protocol";
 import { MatchError, type TestMatch } from "./match.js";
 
+function wordRe(s: string): RegExp {
+  const esc = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(?:^|[^A-Za-z0-9_])" + esc + "(?![A-Za-z0-9_]|\\.\\d)");
+}
+
 /** Rutas dentro de `value` donde aparece `secret` (igualdad JSON). */
 export function findIn(value: unknown, secret: Json, path = "$"): string[] {
   const out: string[] = [];
@@ -12,8 +17,9 @@ export function findIn(value: unknown, secret: Json, path = "$"): string[] {
     }
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${p}[${i}]`));
     else if (v && typeof v === "object") for (const k of Object.keys(v)) walk((v as Record<string, unknown>)[k], `${p}.${k}`);
-    else if (typeof v === "string" && typeof secret === "string" && secret.length >= 2 && v.includes(secret) && v !== secret) {
-      // también dentro de textos (p. ej. un label "tenés el as de oros")
+    else if (typeof v === "string" && typeof secret === "string" && secret.length >= 2 && v !== secret && wordRe(secret).test(v)) {
+      // también dentro de textos ("tenés el o1"), como palabra entera: "b1"
+      // no aparece en "b10" ni en "b1.2".
       out.push(p + " (texto)");
     }
   };
