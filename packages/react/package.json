@@ -1,19 +1,39 @@
 {
   "name": "@boardgames/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "UI de un juego en React: useGame() sobre el protocolo del iframe, y un host de prueba para desarrollar sin el host real.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./dev": { "types": "./dist/dev.d.ts", "default": "./dist/dev.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dev": {
+      "types": "./dist/dev.d.ts",
+      "default": "./dist/dev.js"
+    }
   },
-  "files": ["dist"],
-  "repository": { "type": "git", "url": "https://github.com/calli97/boardgame-sdk", "directory": "packages/react" },
-  "dependencies": { "@boardgames/protocol": "0.1.0", "@boardgames/testing": "0.1.0" },
-  "peerDependencies": { "react": ">=18" },
-  "devDependencies": { "@types/react": "^19.3.4", "react": "^19.3.1" },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/calli97/boardgame-sdk",
+    "directory": "packages/react"
+  },
+  "dependencies": {
+    "@boardgames/protocol": "0.1.1",
+    "@boardgames/testing": "0.1.1"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

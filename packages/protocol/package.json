@@ -1,6 +1,6 @@
 {
   "name": "@boardgames/protocol",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tipos y validaciones del protocolo entre el host de BoardGames y los juegos.",
   "type": "module",
   "main": "dist/index.js",

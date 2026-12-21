@@ -24,7 +24,7 @@ Los paquetes no están en el registro de npm. Cada versión del SDK es un tag
 al GitHub Release. Un juego los pide por URL:
 
 ```json
-"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.1.0/boardgames-logic-0.1.0.tgz"
+"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.1.1/boardgames-logic-0.1.1.tgz"
 ```
 
 Las dependencias entre paquetes del SDK ya vienen apuntando a las URLs del
