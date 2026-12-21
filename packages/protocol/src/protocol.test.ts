@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HOST_API, IFRAME_PROTOCOL, LOGIC_GLOBAL, defaultOptions, defineGame, isGameToHost, isHostToGame, validateManifest,
+  ERROR_CODES, HOST_API, IFRAME_PROTOCOL, LOGIC_GLOBAL, defaultOptions, defineGame, isGameToHost, isHostToGame, validateManifest,
   type Manifest,
 } from "./index.js";
 
@@ -56,4 +56,9 @@ test("defineGame registra la global que lee el host", () => {
   const ctx = { players: [], options: {} };
   const r = g.move({ n: 0 }, "p1", -1, { ...ctx, random: { int: () => 0, die: () => 1, shuffle: (x) => [...x] } });
   assert.equal(r.ok, false);
+});
+
+test("códigos de error: sin repetidos e incluye new_author", () => {
+  assert.equal(new Set(ERROR_CODES).size, ERROR_CODES.length);
+  assert.ok(ERROR_CODES.includes("new_author"));
 });

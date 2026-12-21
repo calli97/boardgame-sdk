@@ -40,7 +40,9 @@ export type ClientMessage =
   | { t: "seat.take"; seat: number; color?: string }
   | { t: "seat.leave" }
   // Solo admin:
-  | { t: "admin.chooseGame"; repo: string; tag?: string }
+  // confirmNewAuthor: el admin aceptó instalar el primer juego de ese autor
+  // (después de recibir el error "new_author").
+  | { t: "admin.chooseGame"; repo: string; tag?: string; confirmNewAuthor?: boolean }
   | { t: "admin.setOptions"; options: OptionValues }
   | { t: "admin.start" }
   | { t: "admin.abort" }
@@ -56,5 +58,16 @@ export type ServerMessage =
   | { t: "chat"; from: string; text: string; at: string }
   | { t: "match.state"; me: PlayerID | null; view: Json; status: GameStatus; seq: number }
   | { t: "match.moveResult"; moveId: string; ok: boolean; error?: MoveError }
-  | { t: "error"; code: string; message: string }
+  // author: solo con code "new_author" (el usuario de GitHub del repo).
+  | { t: "error"; code: ErrorCode; message: string; author?: string }
   | { t: "pong" };
+
+/** Códigos de error que manda el host en `{ t: "error" }`. */
+export const ERROR_CODES = [
+  "unknown_message", "bad_message", "forbidden", "spectator", "wrong_phase",
+  "chat_rate", "chat_too_long",
+  "bad_seat", "seat_taken", "bad_color", "color_taken", "bad_players",
+  "bad_repo", "no_installer", "new_author", "install_failed", "bad_options",
+  "no_engine", "start_failed", "engine_error", "no_match", "not_your_turn", "view_failed",
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
