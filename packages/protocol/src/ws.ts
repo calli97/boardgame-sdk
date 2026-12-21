@@ -1,5 +1,5 @@
 import type { GameStatus, Json, MoveError, Player, PlayerID } from "./common.js";
-import type { OptionValues } from "./manifest.js";
+import type { GameOption, OptionValues } from "./manifest.js";
 
 /**
  * Mensajes WebSocket entre el front del host (navegador) y el servidor Go,
@@ -21,11 +21,27 @@ export interface Member {
   online: boolean;
 }
 
+/** El juego elegido, con lo que el front necesita del manifest. */
+export interface GameInfo {
+  id: string;
+  name: string;
+  version: string;
+  players: { min: number; max: number };
+  /** "owner/repo" de GitHub. */
+  repo?: string;
+  /** Página del juego para el iframe: /games/OWNER/REPO/VERSION/<client>. */
+  clientUrl?: string;
+  description?: string;
+  /** Opciones del manifest, para armar el formulario de configuración. */
+  optionDefs?: GameOption[];
+  colors?: string[];
+}
+
 export interface RoomState {
   phase: RoomPhase;
   members: Member[];
   /** Juego elegido (desde "installing" en adelante). */
-  game?: { id: string; name: string; version: string; players: { min: number; max: number } };
+  game?: GameInfo;
   /** Progreso de descarga, 0..1, en "installing". */
   installProgress?: number;
   /** Asientos y opciones (desde "configuring"). */
