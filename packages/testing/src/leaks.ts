@@ -32,7 +32,7 @@ export function findIn(value: unknown, secret: Json, path = "$"): string[] {
  * devuelve los valores que solo `player` puede ver (sus cartas, por
  * ejemplo). Se mira la vista de cada otro jugador y la del espectador.
  */
-export function checkNoLeaks<S extends Json, M extends Json, V extends Json>(
+export function checkNoLeaks<S = Json, M = Json, V = Json>(
   m: TestMatch<S, M, V>,
   privateOf: (state: S, player: PlayerID) => readonly Json[],
 ) {

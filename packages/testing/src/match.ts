@@ -36,7 +36,7 @@ function size(s: string): number {
  * y vuelta en cada llamada, `ctx.random` solo en setup y move, el generador
  * vuelve atrás si una jugada se rechaza, y chequeos de forma de `status`.
  */
-export class TestMatch<S extends Json = Json, M extends Json = Json, V extends Json = Json> {
+export class TestMatch<S = Json, M = Json, V = Json> {
   readonly players: Player[];
   readonly options: OptionValues;
   readonly seed: string;

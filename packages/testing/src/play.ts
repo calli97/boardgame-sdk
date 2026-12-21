@@ -3,7 +3,7 @@ import type { LoadedLogic } from "./inprocess.js";
 import { MatchError, TestMatch, type MatchOptions } from "./match.js";
 import { createRandom, type SeededRandom } from "./random.js";
 
-export interface RandomPlayOptions<S extends Json, M extends Json, V extends Json> extends MatchOptions {
+export interface RandomPlayOptions<S = Json, M = Json, V = Json> extends MatchOptions {
   /** Elige una jugada para `player` mirando solo su vista (como un jugador de verdad). */
   choose: (view: V, player: PlayerID, status: GameStatus, rng: SeededRandom) => M;
   /** Tope de jugadas (por si el juego no termina). Por defecto 5000. */
@@ -18,7 +18,7 @@ export interface RandomPlayOptions<S extends Json, M extends Json, V extends Jso
  * Juega una partida entera eligiendo jugadas al azar. Sirve para encontrar
  * excepciones, estados inválidos y partidas que no terminan.
  */
-export function playRandom<S extends Json, M extends Json, V extends Json>(
+export function playRandom<S = Json, M = Json, V = Json>(
   game: GameLogic<S, M, V> | LoadedLogic,
   o: RandomPlayOptions<S, M, V>,
 ): TestMatch<S, M, V> {

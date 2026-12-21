@@ -4,7 +4,7 @@ import {
 } from "@boardgames/protocol";
 
 /** Lo que el juego sabe en cada momento. */
-export interface GameSnapshot<V extends Json = Json> {
+export interface GameSnapshot<V = Json> {
   /** Llegó init (ya se sabe quién soy y quiénes juegan). */
   ready: boolean;
   gameId: string;
@@ -37,7 +37,7 @@ const EMPTY: GameSnapshot = {
  * state (descarta estados viejos por seq) y resuelve cada sendMove con su
  * moveResult. Solo acepta mensajes de la ventana padre.
  */
-export class GameClient<V extends Json = Json, M extends Json = Json> {
+export class GameClient<V = Json, M = Json> {
   private snap: GameSnapshot<V> = EMPTY as GameSnapshot<V>;
   private listeners = new Set<() => void>();
   private pending = new Map<string, (r: MoveReply) => void>();

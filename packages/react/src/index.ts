@@ -7,12 +7,12 @@ export { GameClient, type GameSnapshot, type MoveReply, type FrameEnv } from "./
 let shared: GameClient<any, any> | null = null;
 
 /** El cliente único de la página (se crea la primera vez y manda ready). */
-export function gameClient<V extends Json = Json, M extends Json = Json>(): GameClient<V, M> {
+export function gameClient<V = Json, M = Json>(): GameClient<V, M> {
   if (!shared) shared = new GameClient(window as unknown as ConstructorParameters<typeof GameClient>[0]);
   return shared as GameClient<V, M>;
 }
 
-export interface UseGame<V extends Json, M extends Json> extends GameSnapshot<V> {
+export interface UseGame<V = Json, M = Json> extends GameSnapshot<V> {
   /** Me toca mover (estoy en activePlayers). */
   myTurn: boolean;
   /** Propone una jugada; se resuelve con la respuesta del host. */
@@ -32,7 +32,7 @@ export interface UseGame<V extends Json, M extends Json> extends GameSnapshot<V>
  *   if (!g.ready || !g.view) return <p>Cargando…</p>;
  *   <button disabled={!g.myTurn} onClick={() => g.sendMove({ tipo: "robar" })}>
  */
-export function useGame<V extends Json = Json, M extends Json = Json>(): UseGame<V, M> {
+export function useGame<V = Json, M = Json>(): UseGame<V, M> {
   const client = gameClient<V, M>();
   const snap = useSyncExternalStore(
     (fn) => client.subscribe(fn),
