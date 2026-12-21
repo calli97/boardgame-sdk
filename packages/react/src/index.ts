@@ -1,8 +1,10 @@
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { GameStatus, Json, MoveError, PlayerID } from "@boardgames/protocol";
+import { AnimationQueue, type AnimationOptions, type AnimationPlan, type GameAnimation } from "./animation.js";
 import { GameClient, type GameSnapshot, type MoveReply } from "./client.js";
 
 export { GameClient, type GameSnapshot, type MoveReply, type FrameEnv } from "./client.js";
+export { AnimationQueue, type AnimationOptions, type AnimationPlan, type AnimationState, type GameAnimation } from "./animation.js";
 
 let shared: GameClient<any, any> | null = null;
 
@@ -38,6 +40,11 @@ export function useGame<V = Json, M = Json>(): UseGame<V, M> {
     (fn) => client.subscribe(fn),
     () => client.snapshot,
   );
+  return useMoves(client, snap);
+}
+
+/** Le agrega a un estado lo que hace falta para jugar. */
+function useMoves<V, M>(client: GameClient<V, M>, snap: GameSnapshot<V>): UseGame<V, M> {
   const [busy, setBusy] = useState(0);
   const [lastError, setLastError] = useState<MoveError | null>(null);
   const sendMove = useCallback(
@@ -58,4 +65,48 @@ export function useGame<V = Json, M = Json>(): UseGame<V, M> {
   const myTurn = !!(snap.me && st && st.phase === "playing" && st.activePlayers.includes(snap.me));
   const nameOf = useCallback((id: PlayerID) => snap.players.find((p) => p.id === id)?.name ?? id, [snap.players]);
   return { ...snap, myTurn, sendMove, busy: busy > 0, lastError, nameOf };
+}
+
+export interface UseAnimatedGame<V = Json, M = Json, E = unknown> extends UseGame<V, M> {
+  /** Lo que hay que animar ahora, o null. Al terminar, llamar a `animation.done()`. */
+  animation: GameAnimation<V, E> | null;
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Como useGame, pero cada jugada (propia o de otro) puede mostrar una
+ * animación antes de que se vea su resultado. Mientras dura, `view` y `status`
+ * siguen siendo los anteriores y `busy` es true.
+ *
+ *   const plan = (prev: MiVista, next: MiVista) => prev.fase === "tirar" ? { dado: next.dado } : null;
+ *   const g = useAnimatedGame<MiVista, MiJugada, MiEfecto>(plan);
+ *   {g.animation && <Dado key={g.animation.id} {...g.animation.effect} onEnd={g.animation.done} />}
+ *
+ * `plan` y `options` se toman del primer render. No se anima con la pestaña
+ * oculta ni si el sistema pide reducir el movimiento.
+ */
+export function useAnimatedGame<V = Json, M = Json, E = unknown>(plan: AnimationPlan<V, E>, options: AnimationOptions = {}): UseAnimatedGame<V, M, E> {
+  const client = gameClient<V, M>();
+  const [queue] = useState(
+    () => new AnimationQueue<V, E>(client.snapshot, plan, { ...options, skip: () => document.hidden || reducedMotion() || !!options.skip?.() }),
+  );
+  useEffect(() => {
+    const push = () => queue.push(client.snapshot);
+    const onHide = () => document.hidden && queue.flush();
+    push(); // lo que haya llegado antes de suscribirse
+    const off = client.subscribe(push);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", onHide);
+      queue.flush(); // sin timers sueltos
+    };
+  }, [client, queue]);
+  const st = useSyncExternalStore(
+    (fn) => queue.subscribe(fn),
+    () => queue.state,
+  );
+  const g = useMoves(client, st.shown);
+  return { ...g, busy: g.busy || st.animation !== null, animation: st.animation };
 }

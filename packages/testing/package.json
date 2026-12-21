@@ -1,6 +1,6 @@
 {
   "name": "@boardgames/testing",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Probar las reglas de un juego sin el host: corre logic.js como el host (aleatoriedad sembrada, JSON en cada llamada, chequeos de vista y de información oculta).",
   "type": "module",
   "main": "dist/index.js",
@@ -28,7 +28,7 @@
     "directory": "packages/testing"
   },
   "dependencies": {
-    "@boardgames/protocol": "0.1.1"
+    "@boardgames/protocol": "0.2.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

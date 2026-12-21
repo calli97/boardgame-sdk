@@ -105,9 +105,10 @@ export function startDevHarness(o: DevHarnessOptions) {
         console.error(e);
         post({ protocol: IFRAME_PROTOCOL, type: "moveResult", moveId: m.moveId, ok: false, error: { code: "engine_error", message: error } });
       }
+      // Primero la jugada vista por quien la hizo, para que se vea su animación.
+      sendState();
       const st = match.status();
       if (follow && st.phase === "playing" && st.activePlayers.length && !st.activePlayers.includes(viewer)) setViewer(st.activePlayers[0]!);
-      else sendState();
     }
   });
   select.onchange = () => setViewer(select.value || null);

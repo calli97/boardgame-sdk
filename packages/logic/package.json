@@ -1,6 +1,6 @@
 {
   "name": "@boardgames/logic",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Ayudas para escribir las reglas de un juego (corren en el host con goja): defineGame, mazo español, turnos.",
   "type": "module",
   "main": "dist/index.js",
@@ -20,7 +20,7 @@
     "directory": "packages/logic"
   },
   "dependencies": {
-    "@boardgames/protocol": "0.1.1"
+    "@boardgames/protocol": "0.2.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -7,7 +7,7 @@ SDK para escribir juegos para [Boardgames-host](https://github.com/calli97/Board
 | `@boardgames/protocol` | Tipos y validaciones compartidos: manifest, contrato de reglas, mensajes del iframe y del WebSocket |
 | `@boardgames/logic` | Para el `logic.js`: `defineGame`, baraja española, turnos, ayudas inmutables. ES2017 sin APIs de Node |
 | `@boardgames/testing` | Probar las reglas sin el host: aleatoriedad sembrada, llamadas como el host, chequeo de información oculta, partidas al azar |
-| `@boardgames/react` | `useGame()` para la UI del juego y un host de prueba (`@boardgames/react/dev`) para desarrollar sin Boardgames-host |
+| `@boardgames/react` | `useGame()` y `useAnimatedGame()` para la UI del juego, y un host de prueba (`@boardgames/react/dev`) para desarrollar sin Boardgames-host |
 | `template/` | Plantilla de juego: reglas + UI + tests + GitHub Action que publica el `.zip` |
 
 ```bash
@@ -24,7 +24,7 @@ Los paquetes no están en el registro de npm. Cada versión del SDK es un tag
 al GitHub Release. Un juego los pide por URL:
 
 ```json
-"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.1.1/boardgames-logic-0.1.1.tgz"
+"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.2.0/boardgames-logic-0.2.0.tgz"
 ```
 
 Las dependencias entre paquetes del SDK ya vienen apuntando a las URLs del
@@ -53,6 +53,33 @@ scripts/pack-release.mjs` arma los `.tgz` en `release/` con dependencias
 5. Subir la versión en `boardgame.json` y `package.json`, y pushear el tag
    `vX.Y.Z`: la Action arma el zip y crea el release. El host lo instala con
    `usuario/repo`.
+
+### Animaciones
+
+`useAnimatedGame(plan)` es `useGame()` más una cola: cuando alguien juega
+(uno mismo u otro), `view` sigue mostrando el estado anterior hasta que termina
+la animación, y las jugadas seguidas esperan su turno. No cambia el protocolo
+ni las reglas; un juego que no la usa sigue igual.
+
+```tsx
+type Efecto = { tipo: "dado"; valor: number };
+// Compara dos vistas seguidas: qué animar, o null para pasar directo.
+const plan = (prev: View, next: View): Efecto | null =>
+  prev.phase === "tirar" ? { tipo: "dado", valor: next.last!.roll } : null;
+
+const g = useAnimatedGame<View, Move, Efecto>(plan);
+{g.animation && <Dado key={g.animation.id} valor={g.animation.effect.valor} onEnd={g.animation.done} />}
+```
+
+- Mientras dura, `g.busy` es true (los botones quedan deshabilitados) y
+  `g.animation.prev` / `next` tienen las dos vistas.
+- Hay que llamar a `done()` al terminar. Si no llega, sigue sola a los 6 s
+  (`timeoutMs`).
+- No se anima al entrar, recargar o reconectarse, con la pestaña oculta, con
+  "reducir movimiento" en el sistema, ni si hay más de 3 jugadas esperando.
+- El SDK no trae librería de animación: Ludo y Chinchón usan
+  [Motion](https://motion.dev) (`motion/react-m` con `LazyMotion`). Los dibujos
+  van en SVG dentro del bundle; la CSP del host no deja cargar nada de afuera.
 
 ### Aleatoriedad en `@boardgames/testing`
 
