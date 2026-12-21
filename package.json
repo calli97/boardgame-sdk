@@ -1,0 +1,17 @@
+{
+  "name": "boardgame-sdk",
+  "private": true,
+  "description": "SDK de BoardGames: protocolo host↔juego, librerías para escribir juegos y plantilla.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
