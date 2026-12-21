@@ -2,19 +2,66 @@
 
 SDK para escribir juegos para [Boardgames-host](https://github.com/calli97/Boardgames-host).
 
-Estado: **borrador del protocolo**. Por ahora solo existe `packages/protocol`.
-
-| Paquete | Qué es | Estado |
-|---|---|---|
-| `@boardgames/protocol` | Tipos y validaciones compartidos: manifest, contrato de reglas, mensajes del iframe y del WebSocket | Borrador |
-| `@boardgames/logic` | Ayudas para escribir reglas (`defineGame`, mazos, dados) | Pendiente |
-| `@boardgames/react` | Hooks para la UI del juego (`useGameState`, `useMove`) | Pendiente |
-| `template/` | Plantilla de juego con GitHub Action que publica el release `.zip` | Pendiente |
+| Paquete | Qué es |
+|---|---|
+| `@boardgames/protocol` | Tipos y validaciones compartidos: manifest, contrato de reglas, mensajes del iframe y del WebSocket |
+| `@boardgames/logic` | Para el `logic.js`: `defineGame`, baraja española, turnos, ayudas inmutables. ES2017 sin APIs de Node |
+| `@boardgames/testing` | Probar las reglas sin el host: aleatoriedad sembrada, llamadas como el host, chequeo de información oculta, partidas al azar |
+| `@boardgames/react` | `useGame()` para la UI del juego y un host de prueba (`@boardgames/react/dev`) para desarrollar sin Boardgames-host |
+| `template/` | Plantilla de juego: reglas + UI + tests + GitHub Action que publica el `.zip` |
 
 ```bash
 npm install
+npm run build
 npm test
+bash scripts/check-template.sh   # prueba la plantilla contra el SDK local
 ```
+
+## Cómo un juego usa el SDK (sin npm)
+
+Los paquetes no están en el registro de npm. Cada versión del SDK es un tag
+`vX.Y.Z`; la Action `release` compila, prueba y adjunta un `.tgz` por paquete
+al GitHub Release. Un juego los pide por URL:
+
+```json
+"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.1.0/boardgames-logic-0.1.0.tgz"
+```
+
+Las dependencias entre paquetes del SDK ya vienen apuntando a las URLs del
+mismo release (`scripts/pack-release.mjs`), y el `package-lock.json` del juego
+guarda el hash de cada `.tgz`. Para que esto funcione, el repo del SDK tiene
+que ser público (o la instalación necesita acceso con token).
+
+Publicar en npm es una decisión pendiente: si se hace, los juegos cambian las
+URLs por versiones (`"@boardgames/logic": "^0.1.0"`) y nada más.
+
+Para probar un juego contra el SDK sin publicar: `SDK_LOCAL=1 node
+scripts/pack-release.mjs` arma los `.tgz` en `release/` con dependencias
+`file:` entre ellos, y el juego los instala con `file:/ruta/release/...tgz`.
+
+## Escribir un juego
+
+1. Copiar `template/` a un repo nuevo (cambiar `id`, `name` y `version` en
+   `boardgame.json` y `name` en `package.json`).
+2. Reglas en `src/logic/game.ts` con `defineGame`; tests con
+   `@boardgames/testing` (`npm test`).
+3. UI en `src/client/` con `useGame()`. `npm run dev` abre el host de prueba:
+   corre las reglas en la página y deja cambiar de jugador.
+4. `npm run build` deja `dist/` (boardgame.json, logic.js IIFE ES2017,
+   client/) y prueba que `logic.js` cargue como en el host. Con el host
+   compilado, `bgh validate dist` lo carga en goja de verdad.
+5. Subir la versión en `boardgame.json` y `package.json`, y pushear el tag
+   `vX.Y.Z`: la Action arma el zip y crea el release. El host lo instala con
+   `usuario/repo`.
+
+### Aleatoriedad en `@boardgames/testing`
+
+Mismo contrato que `ctx.random` del host: `int(n)` uniforme en [0, n) con n
+entero de 1 a 2^31-1 (si no, error), `die(s=6)` = `int(s)+1`, `shuffle`
+Fisher-Yates desde el final con `int(i+1)`. Si una jugada se rechaza, el
+generador vuelve atrás (como en el host). El generador es sfc32 sembrado con
+un string, no el ChaCha8 del host: los mismos rangos y la misma uniformidad,
+pero no los mismos números.
 
 ## El protocolo en una página
 
@@ -59,3 +106,5 @@ Los juegos no lo usan.
 ## Diferencias con los docs de diseño
 
 - El manifest apunta a `logic.js` (goja, D-11), no a `logic.wasm`.
+- `@boardgames/react` expone `useGame()` (estado, `sendMove`, `myTurn`,
+  `lastError`) en lugar de `useGameState` / `useMove` por separado.

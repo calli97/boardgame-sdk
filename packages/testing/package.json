@@ -1,0 +1,38 @@
+{
+  "name": "@boardgames/testing",
+  "version": "0.1.0",
+  "description": "Probar las reglas de un juego sin el host: corre logic.js como el host (aleatoriedad sembrada, JSON en cada llamada, chequeos de vista y de información oculta).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./random": {
+      "types": "./dist/random.d.ts",
+      "default": "./dist/random.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/calli97/boardgame-sdk",
+    "directory": "packages/testing"
+  },
+  "dependencies": {
+    "@boardgames/protocol": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test dist/*.test.js"
+  }
+}

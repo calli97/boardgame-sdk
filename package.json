@@ -3,12 +3,16 @@
   "private": true,
   "description": "SDK de BoardGames: protocolo host↔juego, librerías para escribir juegos y plantilla.",
   "workspaces": [
-    "packages/*"
+    "packages/protocol",
+    "packages/logic",
+    "packages/testing",
+    "packages/react"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
     "test": "npm test --workspaces",
-    "typecheck": "npm run typecheck --workspaces"
+    "typecheck": "npm run typecheck --workspaces",
+    "pack:release": "node scripts/pack-release.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
