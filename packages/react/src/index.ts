@@ -107,6 +107,10 @@ export function useAnimatedGame<V = Json, M = Json, E = unknown>(plan: Animation
     (fn) => queue.subscribe(fn),
     () => queue.state,
   );
+  const { view, seq } = st.shown;
+  useEffect(() => {
+    if (view !== null) client.shown(seq);
+  }, [client, view, seq]);
   const g = useMoves(client, st.shown);
   return { ...g, busy: g.busy || st.animation !== null, animation: st.animation };
 }

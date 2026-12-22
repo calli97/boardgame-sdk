@@ -57,3 +57,10 @@ test("sendMove se resuelve con su moveResult", async () => {
   assert.equal(slow.ok ? "" : slow.error.code, "timeout");
   c.close();
 });
+
+test("shown avisa qué estado ya se ve", () => {
+  const t = env();
+  const c = new GameClient(t.e);
+  c.shown(4);
+  assert.deepEqual(t.sent[1], { protocol: P, type: "shown", seq: 4 });
+});

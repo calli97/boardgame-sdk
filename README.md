@@ -24,7 +24,7 @@ Los paquetes no están en el registro de npm. Cada versión del SDK es un tag
 al GitHub Release. Un juego los pide por URL:
 
 ```json
-"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.2.0/boardgames-logic-0.2.0.tgz"
+"@boardgames/logic": "https://github.com/calli97/boardgame-sdk/releases/download/v0.3.0/boardgames-logic-0.3.0.tgz"
 ```
 
 Las dependencias entre paquetes del SDK ya vienen apuntando a las URLs del
@@ -73,6 +73,8 @@ const g = useAnimatedGame<View, Move, Efecto>(plan);
 
 - Mientras dura, `g.busy` es true (los botones quedan deshabilitados) y
   `g.animation.prev` / `next` tienen las dos vistas.
+- Cuando termina, le avisa al host (`shown`) que ese estado ya se ve: recién ahí
+  el host cambia el turno de la barra y muestra el resultado (desde el host 0.3.1).
 - Hay que llamar a `done()` al terminar. Si no llega, sigue sola a los 6 s
   (`timeoutMs`).
 - No se anima al entrar, recargar o reconectarse, con la pestaña oculta, con

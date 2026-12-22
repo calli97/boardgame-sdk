@@ -1,6 +1,6 @@
 {
   "name": "@boardgames/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "UI de un juego en React: useGame() sobre el protocolo del iframe, y un host de prueba para desarrollar sin el host real.",
   "type": "module",
   "main": "dist/index.js",
@@ -24,8 +24,8 @@
     "directory": "packages/react"
   },
   "dependencies": {
-    "@boardgames/protocol": "0.2.0",
-    "@boardgames/testing": "0.2.0"
+    "@boardgames/protocol": "0.3.0",
+    "@boardgames/testing": "0.3.0"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -41,6 +41,8 @@ test("mensajes del iframe", () => {
   assert.ok(!isGameToHost({ protocol: IFRAME_PROTOCOL, type: "move", moveId: "<script>", move: 1 }));
   assert.ok(!isGameToHost({ protocol: "otro", type: "move", moveId: "m1", move: 1 }));
   assert.ok(!isGameToHost({ protocol: IFRAME_PROTOCOL, type: "admin.start" }));
+  assert.ok(isGameToHost({ protocol: IFRAME_PROTOCOL, type: "shown", seq: 0 }));
+  for (const seq of [-1, 1.5, "1", undefined]) assert.ok(!isGameToHost({ protocol: IFRAME_PROTOCOL, type: "shown", seq }));
   assert.ok(isHostToGame({ protocol: IFRAME_PROTOCOL, type: "state", view: {}, status: { phase: "playing", activePlayers: [] }, seq: 3 }));
   assert.ok(!isHostToGame({ protocol: IFRAME_PROTOCOL, type: "state", seq: 3 }));
 });

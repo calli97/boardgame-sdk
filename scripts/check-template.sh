@@ -14,7 +14,7 @@ node -e '
 const fs = require("fs"); const p = process.argv[1] + "/package.json";
 const pj = JSON.parse(fs.readFileSync(p, "utf8"));
 for (const f of ["dependencies", "devDependencies"]) for (const d of Object.keys(pj[f] || {}))
-  if (d.startsWith("@boardgames/")) pj[f][d] = "file:" + process.argv[2] + "/" + d.replace("@boardgames/", "boardgames-") + "-0.2.0.tgz";
+  if (d.startsWith("@boardgames/")) pj[f][d] = "file:" + process.argv[2] + "/" + d.replace("@boardgames/", "boardgames-") + "-0.3.0.tgz";
 fs.writeFileSync(p, JSON.stringify(pj, null, 2));
 ' "$tmp" "$rel"
 cd "$tmp"

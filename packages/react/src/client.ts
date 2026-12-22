@@ -111,6 +111,11 @@ export class GameClient<V = Json, M = Json> {
     this.post({ protocol: IFRAME_PROTOCOL, type: "resize", height: Math.max(0, Math.min(10000, Math.round(height))) });
   }
 
+  /** Avisa que la UI ya muestra el estado `seq`, con las animaciones terminadas. */
+  shown(seq: number) {
+    this.post({ protocol: IFRAME_PROTOCOL, type: "shown", seq });
+  }
+
   close() {
     this.env.removeEventListener("message", this.onMessage);
     this.listeners.clear();
